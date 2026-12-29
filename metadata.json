@@ -1,0 +1,6 @@
+{
+  "name": "RE_GRIP – Restauro Prese",
+  "description": "Strumento di misurazione fotografica delle superfici di prese d'arrampicata e calcolo preventivo con foglio A4 di riferimento.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

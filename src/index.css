@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #141619;
+  --panel: #1c1f24;
+  --panel2: #24282f;
+  --orange: #ff7626;
+  --text: #f3f4f6;
+  --muted: #a1a7b3;
+  --border: #2e333c;
+  --green: #63c58a;
+}
+
+@theme {
+  --font-display: "Barlow Condensed", sans-serif;
+  --font-sans: "DM Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg);
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  button,
+  label[for],
+  input[type="checkbox"] {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
