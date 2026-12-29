@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   Check,
   Instagram,
@@ -42,8 +43,57 @@ const SOCIAL_LINKS = [
   },
 ];
 
+const getViewFromHash = (): 'home' | 'quote' =>
+  window.location.hash === '#preventivo' || window.location.hash === '#/preventivo'
+    ? 'quote'
+    : 'home';
+
 export default function App() {
+  const [view, setView] = useState<'home' | 'quote'>(getViewFromHash);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const syncHash = () => {
+      const nextView = getViewFromHash();
+      const targetId = window.location.hash.replace(/^#\/?/, '');
+      setView(nextView);
+      setMobileMenuOpen(false);
+
+      if (nextView === 'quote') {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      } else if (targetId && targetId !== 'home') {
+        requestAnimationFrame(() => {
+          document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+        });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    };
+
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, []);
+
+  const navigateToSection = (sectionId: string) => {
+    setMobileMenuOpen(false);
+    if (view !== 'home') {
+      window.location.hash = sectionId;
+    } else {
+      window.location.hash = sectionId;
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const openQuotePage = (e?: React.MouseEvent) => {
+    if (e) e.preventDefault();
+    setMobileMenuOpen(false);
+    if (window.location.hash !== '#preventivo') {
+      window.location.hash = '#preventivo';
+    } else {
+      setView('quote');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  };
 
   // Contact form state
   const [name, setName] = useState('');
@@ -86,80 +136,184 @@ export default function App() {
         <div className="max-w-[1160px] mx-auto px-5 h-16 flex items-center justify-between gap-8">
           <a
             href="#home"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateToSection('home');
+            }}
             className="font-display text-3xl font-extrabold tracking-[2px] text-[#f3f4f6] whitespace-nowrap shrink-0"
           >
             GRIT<span className="text-[#ff7626]">_</span>LAB
           </a>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#a1a7b3]">
+          {view === 'quote' ? (
             <a
               href="#home"
-              className="hover:text-[#f3f4f6] transition-colors whitespace-nowrap shrink-0"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToSection('home');
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#2e333c] bg-[#1c1f24] hover:bg-[#262a31] text-xs font-semibold text-[#f3f4f6] transition-colors whitespace-nowrap shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4 text-[#ff7626]" />
+              <span>Torna al sito</span>
+            </a>
+          ) : (
+            <>
+              <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#a1a7b3]">
+                <a
+                  href="#home"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToSection('home');
+                  }}
+                  className="hover:text-[#f3f4f6] transition-colors whitespace-nowrap shrink-0"
+                >
+                  Chi siamo
+                </a>
+                <a
+                  href="#risultati"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToSection('risultati');
+                  }}
+                  className="hover:text-[#f3f4f6] transition-colors whitespace-nowrap shrink-0"
+                >
+                  Prima / Dopo
+                </a>
+                <a
+                  href="#missione"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToSection('missione');
+                  }}
+                  className="hover:text-[#f3f4f6] transition-colors whitespace-nowrap shrink-0"
+                >
+                  Missione
+                </a>
+                <a
+                  href="#contatti"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToSection('contatti');
+                  }}
+                  className="hover:text-[#f3f4f6] transition-colors whitespace-nowrap shrink-0"
+                >
+                  Contatti
+                </a>
+              </nav>
+
+              <div className="flex items-center gap-3 shrink-0">
+                <a
+                  href="#preventivo"
+                  onClick={openQuotePage}
+                  className="px-4 py-2 rounded-lg bg-[#ff7626] hover:bg-[#ff853d] text-[#141619] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span className="hidden sm:inline">Genera un preventivo spesa</span>
+                  <span className="sm:hidden">Preventivo</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen((v) => !v)}
+                  aria-label={mobileMenuOpen ? 'Chiudi menu' : 'Apri menu'}
+                  className="md:hidden p-2 rounded-lg border border-[#2e333c] text-[#f3f4f6] bg-[#1c1f24]"
+                >
+                  {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Mobile navigation drawer */}
+        {view === 'home' && mobileMenuOpen && (
+          <nav className="md:hidden border-t border-[#262a31] bg-[#181b20] px-5 py-4 flex flex-col gap-3 text-sm font-medium text-[#d1d5db]">
+            <a
+              href="#home"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToSection('home');
+              }}
+              className="py-1.5"
             >
               Chi siamo
             </a>
             <a
               href="#risultati"
-              className="hover:text-[#f3f4f6] transition-colors whitespace-nowrap shrink-0"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToSection('risultati');
+              }}
+              className="py-1.5"
             >
               Prima / Dopo
             </a>
             <a
               href="#missione"
-              className="hover:text-[#f3f4f6] transition-colors whitespace-nowrap shrink-0"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToSection('missione');
+              }}
+              className="py-1.5"
             >
               Missione
+            </a>
+            <a
+              href="#preventivo"
+              onClick={openQuotePage}
+              className="py-1.5 text-[#ff9a5c]"
+            >
+              Genera un preventivo spesa
             </a>
             <a
               href="#contatti"
-              className="hover:text-[#f3f4f6] transition-colors whitespace-nowrap shrink-0"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToSection('contatti');
+              }}
+              className="py-1.5"
             >
-              Contatti
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <a
-              href="#preventivi"
-              className="px-4 py-2 rounded-lg bg-[#ff7626] hover:bg-[#ff853d] text-[#141619] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
-            >
-              Preventivo
-            </a>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label={mobileMenuOpen ? 'Chiudi menu' : 'Apri menu'}
-              className="md:hidden p-2 rounded-lg border border-[#2e333c] text-[#f3f4f6] bg-[#1c1f24]"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile navigation drawer */}
-        {mobileMenuOpen && (
-          <nav className="md:hidden border-t border-[#262a31] bg-[#181b20] px-5 py-4 flex flex-col gap-3 text-sm font-medium text-[#d1d5db]">
-            <a href="#home" onClick={() => setMobileMenuOpen(false)} className="py-1.5">
-              Chi siamo
-            </a>
-            <a href="#risultati" onClick={() => setMobileMenuOpen(false)} className="py-1.5">
-              Prima / Dopo
-            </a>
-            <a href="#missione" onClick={() => setMobileMenuOpen(false)} className="py-1.5">
-              Missione
-            </a>
-            <a href="#preventivi" onClick={() => setMobileMenuOpen(false)} className="py-1.5 text-[#ff9a5c]">
-              Calcola preventivo
-            </a>
-            <a href="#contatti" onClick={() => setMobileMenuOpen(false)} className="py-1.5">
               Contatti e social
             </a>
           </nav>
         )}
       </header>
 
-      <main className="flex-1">
+      {view === 'quote' ? (
+        <main className="flex-1">
+          <section className="max-w-[1160px] mx-auto px-5 py-10 sm:py-14">
+            <div className="mb-6 flex justify-start">
+              <a
+                href="#home"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToSection('home');
+                }}
+                className="inline-flex items-center gap-2 text-xs font-medium text-[#a1a7b3] hover:text-[#f3f4f6] transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4 text-[#ff7626]" />
+                <span>Torna alla pagina principale</span>
+              </a>
+            </div>
+
+            <div className="text-center max-w-2xl mx-auto flex flex-col gap-2 mb-9">
+              <p className="text-xs font-medium text-[#ff9a5c]">Strumento preventivi GRIT_LAB</p>
+              <h1
+                className="font-display text-4xl sm:text-5xl font-extrabold tracking-wide text-[#f3f4f6] leading-[1.05]"
+                style={{ textWrap: 'balance' }}
+              >
+                Calcola la superficie delle tue prese
+              </h1>
+              <p className="text-sm text-[#a1a7b3] leading-relaxed">
+                Scatta o carica una foto dall’alto con un foglio A4 di riferimento accanto alle prese per ottenere subito una stima indicativa della spesa.
+              </p>
+            </div>
+
+            <QuoteEstimator />
+          </section>
+        </main>
+      ) : (
+        <main className="flex-1">
         {/* HERO SECTION */}
         <section id="home" className="relative overflow-hidden border-b border-[#262a31]">
           <img
@@ -200,10 +354,11 @@ export default function App() {
 
             <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
               <a
-                href="#preventivi"
+                href="#preventivo"
+                onClick={openQuotePage}
                 className="px-6 py-3.5 rounded-lg bg-[#ff7626] hover:bg-[#ff853d] text-[#141619] text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap"
               >
-                <span>Calcola un preventivo</span>
+                <span>Genera un preventivo spesa</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
 
@@ -304,22 +459,28 @@ export default function App() {
           </div>
         </section>
 
-        {/* PREVENTIVI – APP GRIT_LAB INTEGRATA */}
+        {/* PREVENTIVI – LINK ALLA PAGINA DEDICATA */}
         <section id="preventivi" className="max-w-[1160px] mx-auto px-5 py-20 border-t border-[#262a31]">
-          <div className="text-center max-w-2xl mx-auto flex flex-col gap-2 mb-10">
+          <div className="bg-[#1c1f24] border border-[#2e333c] rounded-2xl px-6 py-12 sm:px-12 sm:py-16 text-center flex flex-col items-center gap-5 max-w-3xl mx-auto">
             <p className="text-xs font-medium text-[#ff9a5c]">Preventivo online</p>
             <h2
               className="font-display text-4xl sm:text-5xl font-extrabold tracking-wide text-[#f3f4f6] leading-[1.05]"
               style={{ textWrap: 'balance' }}
             >
-              Calcola la superficie delle tue prese
+              Vuoi sapere quanto costa rigenerare le tue prese?
             </h2>
-            <p className="text-sm text-[#a1a7b3] leading-relaxed">
-              Usa lo strumento qui sotto direttamente da smartphone o PC: scatta una foto dall’alto con un foglio A4 di riferimento per ottenere subito una stima indicativa.
+            <p className="text-sm sm:text-base text-[#a1a7b3] leading-relaxed max-w-xl">
+              Apri la pagina dedicata ai preventivi: scatta una foto dall’alto con un foglio A4 di riferimento accanto alle prese e ottieni in pochi secondi la stima della spesa.
             </p>
+            <a
+              href="#preventivo"
+              onClick={openQuotePage}
+              className="mt-2 px-7 py-4 rounded-lg bg-[#ff7626] hover:bg-[#ff853d] text-[#141619] text-sm font-bold inline-flex items-center gap-2.5 transition-colors whitespace-nowrap"
+            >
+              <span>Genera un preventivo spesa</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
           </div>
-
-          <QuoteEstimator />
         </section>
 
         {/* CONTATTI E SOCIAL */}
@@ -440,7 +601,7 @@ export default function App() {
                   rows={4}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Descrivi quante prese o volumi vuoi rigenerare, o allega la stima ottenuta sopra."
+                  placeholder="Descrivi quante prese o volumi vuoi rigenerare, o allega la stima ottenuta dalla pagina preventivi."
                   className="bg-[#141619] border border-[#343a44] rounded-lg px-3.5 py-2.5 text-sm text-[#f3f4f6] placeholder:text-[#666d78] focus:outline-none focus:border-[#ff7626] resize-y"
                 />
               </div>
@@ -471,6 +632,7 @@ export default function App() {
           </div>
         </section>
       </main>
+      )}
 
       <footer className="border-t border-[#262a31] py-8 px-5">
         <div className="max-w-[1160px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7c838f]">
@@ -478,16 +640,41 @@ export default function App() {
             GRIT<span className="text-[#ff7626]">_</span>LAB
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <a href="#risultati" className="hover:text-[#f3f4f6] transition-colors">
+            <a
+              href="#risultati"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToSection('risultati');
+              }}
+              className="hover:text-[#f3f4f6] transition-colors"
+            >
               Prima / Dopo
             </a>
-            <a href="#missione" className="hover:text-[#f3f4f6] transition-colors">
+            <a
+              href="#missione"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToSection('missione');
+              }}
+              className="hover:text-[#f3f4f6] transition-colors"
+            >
               Missione
             </a>
-            <a href="#preventivi" className="hover:text-[#f3f4f6] transition-colors">
-              Preventivi
+            <a
+              href="#preventivo"
+              onClick={openQuotePage}
+              className="hover:text-[#f3f4f6] transition-colors"
+            >
+              Genera un preventivo spesa
             </a>
-            <a href="#contatti" className="hover:text-[#f3f4f6] transition-colors">
+            <a
+              href="#contatti"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToSection('contatti');
+              }}
+              className="hover:text-[#f3f4f6] transition-colors"
+            >
               Contatti
             </a>
           </div>
